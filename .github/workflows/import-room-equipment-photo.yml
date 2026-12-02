@@ -1,0 +1,32 @@
+name: Import official room equipment photo
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-room-equipment-photo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-photo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify official hotel photograph
+        run: |
+          mkdir -p assets
+          curl --fail --location --silent --show-error --retry 3 --max-time 60 \
+            "https://www.yidear-hotel.com/wp-content/uploads/2018/08/DSC_5850-1.jpg" \
+            --output assets/room-equipment.jpg
+          test "$(wc -c < assets/room-equipment.jpg)" -gt 20000
+          file assets/room-equipment.jpg | grep -q "JPEG image data"
+      - name: Save photo to site assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/room-equipment.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Host official room equipment image in site assets"
+            git push
+          fi
