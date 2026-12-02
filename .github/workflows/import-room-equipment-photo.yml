@@ -13,11 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify official hotel photograph
+      - name: Retrieve hotel room equipment photograph
         run: |
           mkdir -p assets
-          curl --fail --location --silent --show-error --retry 3 --max-time 60 \
-            "https://www.yidear-hotel.com/wp-content/uploads/2018/08/DSC_5850-1.jpg" \
+          curl --fail --location --silent --show-error --retry 2 --max-time 60 \
+            "https://image-store.asiayo.com/bnb/38571/750xauto/desc_aRw9akXaVMkknQ.jpg" \
             --output assets/room-equipment.jpg
           test "$(wc -c < assets/room-equipment.jpg)" -gt 20000
           file assets/room-equipment.jpg | grep -q "JPEG image data"
@@ -27,6 +27,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/room-equipment.jpg
           if ! git diff --cached --quiet; then
-            git commit -m "Host official room equipment image in site assets"
+            git commit -m "Host room equipment photograph in site assets"
             git push
           fi
